@@ -4,10 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HLS Video Review</title>
-    <!-- Google Analytics (production only). Query strings are stripped because
-         ?url= can carry stream URLs containing access tokens. -->
+    <!-- Google Analytics (production only). ?url= can carry stream URLs containing
+         access tokens, so the query string is removed from the address bar before
+         GA loads: GA's automatic page_view ignores a page_location override.
+         It is kept in history.state so a refresh still reopens the stream. -->
     <script>
         if (window.location.hostname === 'officialreview.chrissabato.com') {
+            if (window.location.search) {
+                history.replaceState({ search: window.location.search }, '', window.location.pathname);
+            }
             window.dataLayer = window.dataLayer || [];
             function gtag() { dataLayer.push(arguments); }
             gtag('js', new Date());
@@ -144,7 +149,8 @@
         }
 
         function getStreamUrlParam() {
-            const match = window.location.search.match(/[?&]url=(.*)$/);
+            const search = window.location.search || (history.state && history.state.search) || '';
+            const match = search.match(/[?&]url=(.*)$/);
             if (!match || !match[1]) return null;
             let value = match[1];
             if (/^https?%3A/i.test(value)) {
