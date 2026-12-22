@@ -4,6 +4,25 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HLS Video Review</title>
+    <!-- Google Analytics (production only). Query strings are stripped because
+         ?url= can carry stream URLs containing access tokens. -->
+    <script>
+        if (window.location.hostname === 'officialreview.chrissabato.com') {
+            window.dataLayer = window.dataLayer || [];
+            function gtag() { dataLayer.push(arguments); }
+            gtag('js', new Date());
+            gtag('set', {
+                page_location: window.location.origin + window.location.pathname,
+                page_referrer: document.referrer.split(/[?#]/)[0]
+            });
+            gtag('config', 'G-Y8YM6TWB96');
+
+            const gaScript = document.createElement('script');
+            gaScript.async = true;
+            gaScript.src = 'https://www.googletagmanager.com/gtag/js?id=G-Y8YM6TWB96';
+            document.head.appendChild(gaScript);
+        }
+    </script>
     <!-- Tailwind CSS CDN for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- HLS.js CDN for HLS playback -->
@@ -88,12 +107,14 @@
             streamForm.addEventListener('submit', (e) => {
                 e.preventDefault();
                 const url = hlsFeedInput.value.trim();
+                trackStreamLoad(url, 'form');
                 player.playVideo(url);
             });
 
             // Demo Button
             playDemoBtn.addEventListener('click', () => {
                 hlsFeedInput.value = DEMO_HLS_URL;
+                trackStreamLoad(DEMO_HLS_URL, 'demo');
                 player.playVideo(DEMO_HLS_URL);
             });
 
@@ -103,9 +124,24 @@
             const urlParam = getStreamUrlParam();
             if (urlParam) {
                 hlsFeedInput.value = urlParam;
+                trackStreamLoad(urlParam, 'link');
                 player.playVideo(urlParam);
             }
         })();
+
+        // Report which platform a stream comes from. Only the hostname is sent,
+        // never the path or query string, which can contain access tokens.
+        function trackStreamLoad(url, method) {
+            if (typeof window.gtag !== 'function') return;
+            let host;
+            try {
+                host = new URL(url).hostname;
+            } catch (e) {
+                return; // Not a valid URL
+            }
+            if (!host) return;
+            window.gtag('event', 'stream_load', { stream_host: host, load_method: method });
+        }
 
         function getStreamUrlParam() {
             const match = window.location.search.match(/[?&]url=(.*)$/);
