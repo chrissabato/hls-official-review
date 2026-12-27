@@ -596,13 +596,13 @@ class VideoPlayerManager {
         if (this.videoPlayer.paused) {
             this.playIcon.classList.remove('hidden');
             this.pauseIcon.classList.add('hidden');
-            this.playPauseBtn.classList.remove('bg-yellow-600', 'hover:bg-yellow-700');
-            this.playPauseBtn.classList.add('bg-green-600', 'hover:bg-green-700');
+            this.playPauseBtn.classList.remove('bg-gray-100', 'hover:bg-gray-300');
+            this.playPauseBtn.classList.add('bg-brand', 'hover:bg-brand-dark');
         } else {
             this.playIcon.classList.add('hidden');
             this.pauseIcon.classList.remove('hidden');
-            this.playPauseBtn.classList.remove('bg-green-600', 'hover:bg-green-700');
-            this.playPauseBtn.classList.add('bg-yellow-600', 'hover:bg-yellow-700');
+            this.playPauseBtn.classList.remove('bg-brand', 'hover:bg-brand-dark');
+            this.playPauseBtn.classList.add('bg-gray-100', 'hover:bg-gray-300');
         }
     }
     
@@ -648,12 +648,12 @@ class VideoPlayerManager {
         this.speedButtons.forEach(btn => {
             const buttonRate = parseFloat(btn.dataset.rate);
             
-            btn.classList.remove('bg-fuchsia-600', 'hover:bg-fuchsia-700');
-            btn.classList.add('bg-blue-500', 'hover:bg-blue-600');
+            btn.classList.remove('bg-brand', 'text-gray-900', 'hover:bg-brand-dark');
+            btn.classList.add('bg-gray-600', 'text-white', 'hover:bg-gray-500');
             
             if (buttonRate === rate) {
-                btn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
-                btn.classList.add('bg-fuchsia-600', 'hover:bg-fuchsia-700');
+                btn.classList.remove('bg-gray-600', 'text-white', 'hover:bg-gray-500');
+                btn.classList.add('bg-brand', 'text-gray-900', 'hover:bg-brand-dark');
             }
         });
     }

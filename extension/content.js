@@ -80,6 +80,7 @@
     btn.title = 'Open this stream in Official Review';
     btn.style.cursor = 'pointer';
     btn.style.backgroundColor = '#e57a00';
+    btn.style.color = '#111827';
 
     btn.addEventListener('click', async (e) => {
       e.preventDefault();

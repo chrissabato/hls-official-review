@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <title>HLS Video Review</title>
+  <rect width="32" height="32" rx="7" fill="#111827"/>
+  <path d="M6.02 11.19A11.3 11.3 0 1 1 6.42 22.49" fill="none" stroke="#e57a00" stroke-width="3.2"/>
+  <path d="M2.25 8.57L3.46 16.86L10.59 12.46z" fill="#e57a00"/>
+  <path d="M12 9.5v14l12.4-7z" fill="#fff"/>
+</svg>

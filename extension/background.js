@@ -26,7 +26,7 @@ function updateTab(tabId, fn) {
 function setBadge(tabId, streams) {
     const masters = streams.filter(s => s.isMaster).length;
     const n = masters || streams.length;
-    chrome.action.setBadgeBackgroundColor({ tabId, color: '#ff140f' }).catch(() => {});
+    chrome.action.setBadgeBackgroundColor({ tabId, color: '#e57a00' }).catch(() => {});
     return chrome.action.setBadgeText({ tabId, text: n ? String(n) : '' }).catch(() => {});
 }
 

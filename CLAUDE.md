@@ -22,6 +22,8 @@ python3 -m http.server 8080
 
 - **`index.html`** — Single page. URL input, demo button, and the shared video player. A `?url=<stream>` query parameter opens the player directly; everything after `url=` is taken raw (decoded only if it starts with an encoded `https%3A`), so unencoded URLs containing `&` still work.
 
+- **`privacy.html`** — Privacy policy for the site and the Chrome extension, linked from the Chrome Web Store listing. Update it (and its effective date) whenever either one changes what it collects, stores or sends.
+
 ### Shared video player (three files)
 
 `video-player.js`, `video-player.html`, and the `#playerContainer` DOM id form a single logical unit:
@@ -32,7 +34,7 @@ python3 -m http.server 8080
 
 ### Chrome extension (`extension/`)
 
-"Official Review Button", a Manifest V3 extension with no build step. Load it via `chrome://extensions` → Developer mode → Load unpacked → `extension/`.
+"Official Review", a Manifest V3 extension with no build step. Load it via `chrome://extensions` → Developer mode → Load unpacked → `extension/`.
 
 - **`content.js`** — Adds an "Official Review" button beside each "Copy URL" badge on the FloSports SSP page. Runs in the page's `MAIN` world so it can intercept the URL the page copies to the clipboard.
 - **`background.js`** — Records `.m3u8` requests per tab in `chrome.storage.session`.

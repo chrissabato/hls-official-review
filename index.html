@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>HLS Video Review</title>
+    <link rel="icon" href="favicon.ico" sizes="32x32">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
     <!-- Google Analytics (production only). ?url= can carry stream URLs containing
          access tokens, so the query string is removed from the address bar before
          GA loads: GA's automatic page_view ignores a page_location override.
@@ -30,6 +33,12 @@
     </script>
     <!-- Tailwind CSS CDN for styling -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Logo orange. The logo's navy (#111827) is Tailwind's gray-900.
+        tailwind.config = {
+            theme: { extend: { colors: { brand: { DEFAULT: '#e57a00', dark: '#c96b00' } } } }
+        };
+    </script>
     <!-- HLS.js CDN for HLS playback -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.4.12/hls.min.js"></script>
     <style>
@@ -61,7 +70,10 @@
 <body class="font-sans min-h-screen p-5 bg-gray-900 text-gray-100"> 
     
     <div class="max-w-2xl mx-auto bg-gray-800 p-8 rounded-xl ">
-        <h1 class="text-white mb-8 text-center text-3xl font-extrabold">HLS Video Review</h1>
+        <h1 class="text-white mb-8 text-3xl font-extrabold flex items-center justify-center gap-3">
+            <img src="favicon.svg" alt="" class="w-12 h-12">
+            HLS Video Review
+        </h1>
         
         <div id="message" class="mt-5 p-3 bg-yellow-900 text-yellow-300 rounded-lg text-center hidden" style="display: none;"></div>
 
@@ -71,18 +83,18 @@
                 <label for="hlsFeedInput" class="block text-gray-300 font-bold text-lg">HLS Stream URL (.m3u8):</label>
                 <input type="text" id="hlsFeedInput" name="hlsFeedInput" 
                        placeholder="e.g., https://example.com/stream/playlist.m3u8" 
-                       class="w-full p-3 border border-gray-600 rounded-lg text-base focus:ring-blue-500 focus:border-blue-500 bg-gray-700 text-white shadow-inner">
+                       class="w-full p-3 border border-gray-600 rounded-lg text-base focus:ring-brand focus:border-brand bg-gray-700 text-white shadow-inner">
             </div>
 
             <div class="flex flex-col sm:flex-row gap-4">
-                <button type="submit" id="playStreamBtn" class="sm:w-1/2 py-3 border border-transparent rounded-lg text-lg cursor-pointer transition-colors duration-300 bg-green-600 text-white hover:bg-green-700 font-bold shadow-lg flex items-center justify-center gap-2">
+                <button type="submit" id="playStreamBtn" class="sm:w-1/2 py-3 border border-transparent rounded-lg text-lg cursor-pointer transition-colors duration-300 bg-brand text-gray-900 hover:bg-brand-dark font-bold shadow-lg flex items-center justify-center gap-2">
                     <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="currentColor" viewBox="0 0 24 24">
                         <path fill-rule="evenodd" d="M8.6 5.2A1 1 0 0 0 7 6v12a1 1 0 0 0 1.6.8l8-6a1 1 0 0 0 0-1.6l-8-6Z" clip-rule="evenodd"/>
                     </svg>
                     Load & Play Stream
                 </button>
                 
-                <button type="button" id="playDemoBtn" class="sm:w-1/2 py-3 border border-transparent rounded-lg text-lg cursor-pointer transition-colors duration-300 bg-blue-500 text-white hover:bg-blue-600 font-bold shadow-lg flex items-center justify-center gap-2">
+                <button type="button" id="playDemoBtn" class="sm:w-1/2 py-3 border border-transparent rounded-lg text-lg cursor-pointer transition-colors duration-300 bg-gray-600 text-white hover:bg-gray-500 font-bold shadow-lg flex items-center justify-center gap-2">
                     <svg class="w-6 h-6" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                     </svg>
@@ -91,6 +103,8 @@
             </div>
         </form>
     </div>
+
+    <p class="mt-4 text-center text-sm text-gray-400"><a href="privacy.html" class="hover:text-white underline">Privacy Policy</a></p>
     
     <script src="video-player.js"></script>
     <script>
