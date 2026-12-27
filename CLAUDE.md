@@ -30,6 +30,16 @@ python3 -m http.server 8080
 2. **`video-player.js`** — `loadVideoPlayerHTML()` fetches `video-player.html` via `fetch()` and appends it to `<body>`. `initVideoPlayer()` calls this, then instantiates `VideoPlayerManager`. Both `index.php` and `index.html` call `initVideoPlayer()` and await the returned player instance before attaching their own event listeners.
 3. **`VideoPlayerManager`** — Takes DOM element references in its constructor options and wires up all playback logic: HLS.js streaming, native HLS fallback (Safari), play/pause, seek (1f/1s/5s/10s/30s/60s), speed (0.1x–1.0x), go-to-live, fullscreen, keyboard shortcuts, and pinch-to-zoom. Zoom only affects `#videoZoomArea`, so the button bar isn't affected. Chrome/Edge crop the video with `object-view-box`; other browsers draw the visible region onto `#zoomCanvas`. Never CSS-scale the `<video>` itself, and don't use the canvas on Chrome — both render black on some Windows GPUs; `touch-action: none` on `#playerContainer` stops the browser's page zoom. Native video controls are hidden while zoomed (they'd scale off-screen).
 
+### Chrome extension (`extension/`)
+
+"Official Review Button", a Manifest V3 extension with no build step. Load it via `chrome://extensions` → Developer mode → Load unpacked → `extension/`.
+
+- **`content.js`** — Adds an "Official Review" button beside each "Copy URL" badge on the FloSports SSP page. Runs in the page's `MAIN` world so it can intercept the URL the page copies to the clipboard.
+- **`background.js`** — Records `.m3u8` requests per tab in `chrome.storage.session`.
+- **`popup.html` / `popup.js`** — Lists the active tab's captured streams with Copy and Official Review buttons.
+
+Both button types open `https://officialreview.chrissabato.com/?url=<encoded stream URL>`, so changes to `?url=` parsing in `index.html` must stay compatible with the extension.
+
 ### FloSports HLS tokens
 
 FloSports stream URLs contain time-limited HMAC tokens (`st`, `exp`, `acl`, `hmac2` query params). They expire and must be refreshed from the [FloSports SSP](https://ssp.flosports.net/hls-playback-url). The browser must be authenticated at the SSP for these streams to load.
