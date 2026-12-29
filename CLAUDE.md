@@ -34,7 +34,7 @@ python3 -m http.server 8080
 
 ### Chrome extension (`extension/`)
 
-"Official Review", a Manifest V3 extension with no build step. Published as unlisted on the [Chrome Web Store](https://chromewebstore.google.com/detail/official-review/kabpdmooecmaikeofgigmgpoolcojmce), linked from the `index.html` footer. For development, load it via `chrome://extensions` → Developer mode → Load unpacked → `extension/`.
+"Official Review", a Manifest V3 extension with no build step. Published as unlisted on the [Chrome Web Store](https://chromewebstore.google.com/detail/official-review/kabpdmooecmaikeofgigmgpoolcojmce), linked from a card on `index.html`. For development, load it via `chrome://extensions` → Developer mode → Load unpacked → `extension/`.
 
 - **`content.js`** — Adds an "Official Review" button beside each "Copy URL" badge on the FloSports SSP page. Runs in the page's `MAIN` world so it can intercept the URL the page copies to the clipboard.
 - **`background.js`** — Records `.m3u8` requests per tab in `chrome.storage.session`.
