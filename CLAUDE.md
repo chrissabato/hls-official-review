@@ -50,7 +50,17 @@ FloSports stream URLs contain time-limited HMAC tokens (`st`, `exp`, `acl`, `hma
 
 | Key | Action |
 |-----|--------|
-| `Space` | Play / Pause |
-| `←` | Rewind 5s |
-| `→` | Forward 5s |
+| `Space` / `K` | Play / Pause |
+| `,` / `.` | Back / forward 1 frame |
+| `Shift+←` / `Shift+→` | Back / forward 1s |
+| `←` / `→` | Back / forward 5s |
+| `J` / `L` | Back / forward 10s |
+| `Shift+J` / `Shift+L` | Back / forward 30s |
+| `↓` / `↑` | Back / forward 60s |
+| `1` `2` `3` `4` | Speed 0.1x / 0.25x / 0.5x / 1.0x |
+| `G` | Go to live |
+| `F` | Fullscreen |
+| `+` / `-` / `0` | Zoom in / out / reset |
+| `?` | Show / hide the shortcut list |
 
+Shortcuts live in `handleKeyDown()` in `video-player.js`. When changing them, also update the `#shortcutsHelp` dialog in `video-player.html` and this table.

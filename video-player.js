@@ -433,6 +433,7 @@ class VideoPlayerManager {
         // Control button listeners
         this.closeBtn.addEventListener('click', () => this.showCloseConfirm());
         this.attachCloseConfirmListeners();
+        this.attachShortcutsHelpListeners();
         this.playPauseBtn.addEventListener('click', () => this.togglePlayPause());
         this.toggleFullscreenBtn.addEventListener('click', () => this.toggleFullscreen());
         this.goToLiveBtn.addEventListener('click', () => this.goToLive());
@@ -463,7 +464,12 @@ class VideoPlayerManager {
         
         // Keyboard shortcuts
         if (this.enableKeyboardShortcuts) {
-            document.addEventListener('keyup', (e) => this.handleKeyPress(e));
+            // Capture phase, so these win over the native video controls' own keys
+            document.addEventListener('keydown', (e) => this.handleKeyDown(e), true);
+            // A focused button clicks on Space keyup, which would act twice
+            document.addEventListener('keyup', (e) => {
+                if (e.key === ' ' && this.shortcutsActive()) e.preventDefault();
+            }, true);
         }
     }
     
@@ -696,20 +702,95 @@ class VideoPlayerManager {
         this.closeBtn.focus();
     }
 
-    handleKeyPress(e) {
-        // Only handle keys when player is visible and no dialog is open
-        if (this.playerContainer.style.display !== 'flex' || this.isCloseConfirmOpen()) {
+    // Shortcut list, also inside #playerContainer so it shows in fullscreen
+    attachShortcutsHelpListeners() {
+        this.shortcutsHelp = this.playerContainer.querySelector('#shortcutsHelp');
+        this.shortcutsBtn = this.playerContainer.querySelector('#shortcutsBtn');
+        if (!this.shortcutsHelp || !this.shortcutsBtn) return;
+        this.shortcutsBtn.addEventListener('click', () => this.showShortcutsHelp());
+        this.shortcutsHelp.querySelector('#shortcutsHelpClose').addEventListener('click', () => this.hideShortcutsHelp());
+        this.shortcutsHelp.addEventListener('click', (e) => {
+            if (e.target === this.shortcutsHelp) this.hideShortcutsHelp();
+        });
+    }
+
+    isShortcutsHelpOpen() {
+        return !!this.shortcutsHelp && this.shortcutsHelp.style.display !== 'none';
+    }
+
+    showShortcutsHelp() {
+        if (!this.shortcutsHelp) return;
+        this.shortcutsHelp.style.display = 'flex';
+        this.shortcutsHelp.querySelector('#shortcutsHelpClose').focus();
+    }
+
+    hideShortcutsHelp() {
+        if (!this.shortcutsHelp) return;
+        this.shortcutsHelp.style.display = 'none';
+        this.shortcutsBtn.focus();
+    }
+
+    // Shortcuts only apply when the player is visible and no dialog is open
+    shortcutsActive() {
+        return this.playerContainer.style.display === 'flex' &&
+            !this.isCloseConfirmOpen() && !this.isShortcutsHelpOpen();
+    }
+
+    zoomByKey(factor) {
+        if (!this.zoom) return;
+        const { width, height } = this.zoomArea.getBoundingClientRect();
+        this.zoomAt({ x: width / 2, y: height / 2 }, this.zoom.scale * factor);
+    }
+
+    /**
+     * Keep the list in video-player.html (#shortcutsHelp) in sync with this.
+     */
+    handleKeyDown(e) {
+        // Leave browser shortcuts such as Ctrl+F and Cmd+L alone
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+        
+        if (this.isShortcutsHelpOpen()) {
+            if (e.key === 'Escape' || e.key === '?') {
+                e.preventDefault();
+                if (!e.repeat) this.hideShortcutsHelp();
+            }
             return;
         }
+        if (!this.shortcutsActive()) return;
         
-        if (e.key === 'ArrowLeft') {
-            this.rewindVideo(5);
-        } else if (e.key === 'ArrowRight') {
-            this.fastForwardVideo(5);
-        } else if (e.code === 'Space' || e.key === ' ') {
-            e.preventDefault();
-            this.togglePlayPause();
-        }
+        // Holding the key down repeats these
+        const repeatable = {
+            ',': () => this.rewindVideo(0.0333),
+            '.': () => this.fastForwardVideo(0.0333),
+            'arrowleft': () => this.rewindVideo(e.shiftKey ? 1 : 5),
+            'arrowright': () => this.fastForwardVideo(e.shiftKey ? 1 : 5),
+            'j': () => this.rewindVideo(e.shiftKey ? 30 : 10),
+            'l': () => this.fastForwardVideo(e.shiftKey ? 30 : 10),
+            'arrowdown': () => this.rewindVideo(60),
+            'arrowup': () => this.fastForwardVideo(60),
+            '+': () => this.zoomByKey(1.25),
+            '=': () => this.zoomByKey(1.25),
+            '-': () => this.zoomByKey(1 / 1.25)
+        };
+        const once = {
+            ' ': () => this.togglePlayPause(),
+            'k': () => this.togglePlayPause(),
+            '1': () => this.setPlaybackSpeed(0.1),
+            '2': () => this.setPlaybackSpeed(0.25),
+            '3': () => this.setPlaybackSpeed(0.5),
+            '4': () => this.setPlaybackSpeed(1.0),
+            '0': () => this.resetZoom(),
+            'g': () => this.goToLive(),
+            'f': () => this.toggleFullscreen(),
+            '?': () => this.showShortcutsHelp()
+        };
+        
+        const key = e.key.toLowerCase();
+        const action = repeatable[key] || once[key];
+        if (!action) return;
+        e.preventDefault();
+        if (e.repeat && !repeatable[key]) return;
+        action();
     }
 }
 
