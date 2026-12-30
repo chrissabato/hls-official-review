@@ -736,6 +736,23 @@ class VideoPlayerManager {
             !this.isCloseConfirmOpen() && !this.isShortcutsHelpOpen();
     }
 
+    findButton(buttons, dataKey, value) {
+        return [...buttons].find(btn => parseFloat(btn.dataset[dataKey]) === value);
+    }
+
+    // Briefly light up a button to show which control a shortcut used
+    flashButton(button) {
+        if (!button || !button.animate) return;
+        // Restart rather than stack, so a held key keeps the button lit
+        if (this.flash) this.flash.cancel();
+        const lit = { boxShadow: '0 0 0 4px #fff', filter: 'brightness(1.6)' };
+        this.flash = button.animate([
+            { ...lit, offset: 0 },
+            { ...lit, offset: 0.4 },
+            { boxShadow: '0 0 0 4px transparent', filter: 'brightness(1)', offset: 1 }
+        ], { duration: 400, easing: 'ease-out' });
+    }
+
     zoomByKey(factor) {
         if (!this.zoom) return;
         const { width, height } = this.zoomArea.getBoundingClientRect();
@@ -758,39 +775,48 @@ class VideoPlayerManager {
         }
         if (!this.shortcutsActive()) return;
         
+        // Each shortcut is [action, button to flash]
+        const back = (sec) => [() => this.rewindVideo(sec), this.findButton(this.rewindButtons, 'seconds', sec)];
+        const forward = (sec) => [() => this.fastForwardVideo(sec), this.findButton(this.forwardButtons, 'seconds', sec)];
+        const speed = (rate) => [() => this.setPlaybackSpeed(rate), this.findButton(this.speedButtons, 'rate', rate)];
+        const zoomBy = (factor) => [() => this.zoomByKey(factor), this.zoomIndicator];
+        const playPause = [() => this.togglePlayPause(), this.playPauseBtn];
+        
         // Holding the key down repeats these
         const repeatable = {
-            ',': () => this.rewindVideo(0.0333),
-            '.': () => this.fastForwardVideo(0.0333),
-            'arrowleft': () => this.rewindVideo(e.shiftKey ? 1 : 5),
-            'arrowright': () => this.fastForwardVideo(e.shiftKey ? 1 : 5),
-            'j': () => this.rewindVideo(e.shiftKey ? 30 : 10),
-            'l': () => this.fastForwardVideo(e.shiftKey ? 30 : 10),
-            'arrowdown': () => this.rewindVideo(60),
-            'arrowup': () => this.fastForwardVideo(60),
-            '+': () => this.zoomByKey(1.25),
-            '=': () => this.zoomByKey(1.25),
-            '-': () => this.zoomByKey(1 / 1.25)
+            ',': back(0.0333),
+            '.': forward(0.0333),
+            'arrowleft': back(e.shiftKey ? 1 : 5),
+            'arrowright': forward(e.shiftKey ? 1 : 5),
+            'j': back(e.shiftKey ? 30 : 10),
+            'l': forward(e.shiftKey ? 30 : 10),
+            'arrowdown': back(60),
+            'arrowup': forward(60),
+            '+': zoomBy(1.25),
+            '=': zoomBy(1.25),
+            '-': zoomBy(1 / 1.25)
         };
         const once = {
-            ' ': () => this.togglePlayPause(),
-            'k': () => this.togglePlayPause(),
-            '1': () => this.setPlaybackSpeed(0.1),
-            '2': () => this.setPlaybackSpeed(0.25),
-            '3': () => this.setPlaybackSpeed(0.5),
-            '4': () => this.setPlaybackSpeed(1.0),
-            '0': () => this.resetZoom(),
-            'g': () => this.goToLive(),
-            'f': () => this.toggleFullscreen(),
-            '?': () => this.showShortcutsHelp()
+            ' ': playPause,
+            'k': playPause,
+            '1': speed(0.1),
+            '2': speed(0.25),
+            '3': speed(0.5),
+            '4': speed(1.0),
+            '0': [() => this.resetZoom(), this.zoomIndicator],
+            'g': [() => this.goToLive(), this.goToLiveBtn],
+            'f': [() => this.toggleFullscreen(), this.toggleFullscreenBtn],
+            '?': [() => this.showShortcutsHelp(), this.shortcutsBtn]
         };
         
         const key = e.key.toLowerCase();
-        const action = repeatable[key] || once[key];
-        if (!action) return;
+        const shortcut = repeatable[key] || once[key];
+        if (!shortcut) return;
         e.preventDefault();
         if (e.repeat && !repeatable[key]) return;
+        const [action, button] = shortcut;
         action();
+        this.flashButton(button);
     }
 }
 
