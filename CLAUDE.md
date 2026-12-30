@@ -22,6 +22,8 @@ python3 -m http.server 8080
 
 - **`index.html`** — Single page. URL input, demo button, and the shared video player. A `?url=<stream>` query parameter opens the player directly; everything after `url=` is taken raw (decoded only if it starts with an encoded `https%3A`), so unencoded URLs containing `&` still work.
 
+  The Feedback link in the footer opens the [feedback widget](https://feedback.chrissabato.com/docs.php) (app slug `official-review`). It submits `location.href`, so the query string must stay stripped in production or stream tokens would leak.
+
 - **`privacy.html`** — Privacy policy for the site and the Chrome extension, linked from the Chrome Web Store listing. Update it (and its effective date) whenever either one changes what it collects, stores or sends.
 
 ### Shared video player (three files)

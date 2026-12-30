@@ -127,8 +127,15 @@
         <a href="https://chromewebstore.google.com/detail/official-review/kabpdmooecmaikeofgigmgpoolcojmce" target="_blank" rel="noopener" class="block sm:inline-block py-3 px-6 rounded-lg text-lg text-center transition-colors duration-300 bg-brand text-gray-900 hover:bg-brand-dark font-bold shadow-lg">Add to Chrome</a>
     </section>
 
-    <p class="mt-4 text-center text-sm text-gray-400"><a href="privacy.html" class="hover:text-white underline">Privacy Policy</a></p>
+    <p class="mt-4 text-center text-sm text-gray-400">
+        <!-- Opens the feedback form; falls back to GitHub issues if widget.js didn't load -->
+        <a href="https://github.com/chrissabato/hls-official-review/issues" id="feedbackLink" class="hover:text-white underline">Feedback</a>
+        <span class="mx-2" aria-hidden="true">&middot;</span>
+        <a href="privacy.html" class="hover:text-white underline">Privacy Policy</a>
+    </p>
     
+    <script src="https://feedback.chrissabato.com/widget.js" data-app="official-review" data-button="false"
+            data-theme="dark" data-color="#e57a00" data-color-text="#111827" data-background="#1f2937" data-font="inherit" defer></script>
     <script src="video-player.js"></script>
     <script>
         // --- CONSTANTS ---
@@ -138,6 +145,12 @@
         const hlsFeedInput = document.getElementById('hlsFeedInput');
         const playDemoBtn = document.getElementById('playDemoBtn');
         const streamForm = document.getElementById('streamForm');
+        
+        document.getElementById('feedbackLink').addEventListener('click', (e) => {
+            if (!window.FeedbackWidget) return;
+            e.preventDefault();
+            window.FeedbackWidget.open();
+        });
         
         let player;
         
